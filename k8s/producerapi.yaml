@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: producerapi
+  labels:
+    app: producerapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: producerapi
+  template:
+    metadata:
+      labels:
+        app: producerapi
+    spec:
+      containers:
+        - name: producerapi
+          image: rabbitmqazure1/producerapi:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ConnectionStrings__rabbitmq
+              value: amqp://guest:guest@rabbitmq:5672/
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: producerapi
+  labels:
+    app: producerapi
+spec:
+  selector:
+    app: producerapi
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

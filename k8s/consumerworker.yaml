@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consumerworker
+  labels:
+    app: consumerworker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: consumerworker
+  template:
+    metadata:
+      labels:
+        app: consumerworker
+    spec:
+      containers:
+        - name: consumerworker
+          image: rabbitmqazure1/consumerworker:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ConnectionStrings__rabbitmq
+              value: amqp://guest:guest@rabbitmq:5672/

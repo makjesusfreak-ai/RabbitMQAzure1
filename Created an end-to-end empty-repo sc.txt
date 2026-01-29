@@ -1,0 +1,37 @@
+Created an end-to-end empty-repo scaffold:
+
+•  Aspire AppHost orchestrating:
+◦  producerapi (ASP.NET Core minimal API) publishing a MassTransit message
+◦  consumerworker (worker) consuming that message
+◦  RabbitMQ as an Aspire-managed Docker container (with management plugin)
+•  Docker Compose for RabbitMQ (docker-compose.yml)
+•  Kubernetes manifests for RabbitMQ + both services (k8s/*.yaml)
+•  Dockerfiles for both services (src/*/Dockerfile)
+•  Added .gitignore, .dockerignore, README.md
+•  Initialized git repo (no commits made)
+
+Run locally with Aspire (recommended)
+
+dotnet run --project src/RabbitMQAzure1.AppHost
+pwsh
+Then publish a message by POSTing an order (use the Producer endpoint shown in the Aspire dashboard; outside Aspire it’s http://localhost:5069 by default):
+
+curl -X POST http://localhost:5069/orders
+pwsh
+Run RabbitMQ via Docker Compose (no Aspire)
+
+docker compose up -d
+dotnet run --project src/RabbitMQAzure1.ConsumerWorker
+dotnet run --project src/RabbitMQAzure1.ProducerApi
+pwsh
+Kubernetes (local)
+Build images and apply manifests (details in README.md):
+
+docker build -f src/RabbitMQAzure1.ProducerApi/Dockerfile -t rabbitmqazure1/producerapi:dev .
+docker build -f src/RabbitMQAzure1.ConsumerWorker/Dockerfile -t rabbitmqazure1/consumerworker:dev .
+
+kubectl apply -f k8s/rabbitmq.yaml
+kubectl apply -f k8s/producerapi.yaml
+kubectl apply -f k8s/consumerworker.yaml
+pwsh
+If you tell me which local Kubernetes you want to use (Docker Desktop K8s vs kind vs minikube), I can tailor the exact “build/load images + deploy” workflow for that option.

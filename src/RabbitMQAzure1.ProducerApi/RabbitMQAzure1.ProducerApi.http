@@ -1,0 +1,6 @@
+@RabbitMQAzure1.ProducerApi_HostAddress = http://localhost:5069
+
+GET {{RabbitMQAzure1.ProducerApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
